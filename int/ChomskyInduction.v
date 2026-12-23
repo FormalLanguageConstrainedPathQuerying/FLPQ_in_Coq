@@ -1,5 +1,4 @@
-Require Import List.
-Require Import Fin.
+From Stdlib Require Import List Fin.
 
 
 Require Import fl.cfg.Binarize.
@@ -64,9 +63,11 @@ Module ChomskyInduction.
         induction DERF.
         - auto.
         - apply Nat.le_trans with (m := |u|); [ | auto].
-          apply not_gt; intros CONTR.
-          apply lt_n_Sm_le, le_n_0_eq, eq_sym, length_zero_iff_nil in CONTR.
-          subst; clear IHDERF DERF.
+          apply Nat.le_ngt. intros CONTR.
+          simpl in CONTR.
+          assert (H0 : length u = 0) by lia.
+          rewrite length_zero_iff_nil in H0. subst.
+          clear IHDERF DERF.
           destruct H_chomsky as [EF _].
           apply EF in H; auto.
         - simpl in *.
@@ -188,10 +189,10 @@ Module ChomskyInduction.
           repeat split; auto.
           + destruct w1.
             apply empty_is_not_derivable in DER1; inversion DER1.
-            apply gt_Sn_O. 
+            simpl. lia. 
           + destruct w2.
             apply empty_is_not_derivable in DER2; inversion DER2.
-            apply gt_Sn_O. }
+            simpl. lia. }
       Qed.
 
     End Lemmas.
@@ -230,15 +231,15 @@ Module ChomskyInduction.
         induction n as [|n].
         { intros. 
           exfalso.
-          apply le_n_0_eq, eq_sym, length_zero_iff_nil in LEN.
-          subst w.
+          assert (H0 : length w = 0) by lia.
+          rewrite length_zero_iff_nil in H0. subst w.
           eapply empty_is_not_derivable; eauto. }
         { intros r w DER LEN TER.
-          apply le_lt_or_eq in LEN; destruct LEN as [LEN|LEN].
+          apply Nat.le_lteq in LEN; destruct LEN as [LEN|LEN].
           { apply IHn; auto. 
-            apply lt_n_Sm_le; exact LEN. }
+            lia. }
           { assert (LEN': | w | = 1 \/ | w | > 1).
-            { destruct n; [left | right]. exact LEN. rewrite LEN; apply gt_n_S, gt_Sn_O. }
+            { destruct n; [left | right]. exact LEN. rewrite LEN; lia. }
             destruct LEN' as [LEN'|LEN']; [clear LEN | ].
             { assert (EW: (exists t, w = [Ts t]) \/ (exists v, w = [Vs v])).
               { destruct w; [inversion LEN' | ].
@@ -252,8 +253,8 @@ Module ChomskyInduction.
                 assert (L: (@Vs T V v) el [Vs v]). auto.
                 specialize (TER (Vs v) L).
                 inversion TER as [t EQ]; inversion EQ. } }
-            { apply gt_le_S in LEN'.
-              assert (L:= @derivability_backward_step w r LEN' TER DER).
+            { assert (LEN'': length w >= 2) by lia.
+              assert (L:= @derivability_backward_step w r LEN'' TER DER).
               destruct L as[r1 [r2 [w1 [w2 [IN [DER1 [DER2 [LEN1 [LEN2 EQ]]]]]]]]].
               rewrite <- EQ.
               assert (length w1 + length w2 = length w).
@@ -267,13 +268,13 @@ Module ChomskyInduction.
                 apply Nat.le_sub_le_add_r.
                 apply Nat.le_trans with (m := n + 1).
                 { rewrite Nat.add_1_r; auto. }
-                { apply plus_le_compat_l; auto. } }
+                { apply Nat.add_le_mono_l; auto. } }
               {  apply IHn; auto.
                  apply Nat.add_sub_eq_l in H; rewrite <- H.
                  apply Nat.le_sub_le_add_r.
                  apply Nat.le_trans with (m := n + 1).
                  { rewrite Nat.add_1_r; auto. }
-                 { apply plus_le_compat_l; auto. } } } } }
+                 { apply Nat.add_le_mono_l; auto. } } } } }
       Qed.
 
     End MainLemma.

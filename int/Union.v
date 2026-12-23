@@ -1,4 +1,4 @@
-Require Import List.
+From Stdlib Require Import List.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq choice fintype bigop fingraph finfun finset.
 
 Require Import fl.cfg.Base fl.cfg.Definitions fl.cfg.Binarize fl.cfg.Chomsky.
@@ -44,14 +44,16 @@ Module Union.
       @grammar Tt labeled_Vt :=
       let '(st, gr) := g in (R (V start) [Vs (V (lV label st))]) :: label_grammar label gr.        
     
-    Fixpoint label_list_of_grammars (grammars : seq (@var Vt * (@grammar Tt Vt))):
+    Let grammar_pair : Type := @var Vt * (@grammar Tt Vt).
+
+    Fixpoint label_list_of_grammars (grammars : seq.seq grammar_pair):
       @grammar Tt labeled_Vt :=
       match grammars with
         |  [] => []
         |  ((_,gr)::t) => label_grammar (length t) gr ++ (label_list_of_grammars t)
       end.
 
-    Fixpoint grammar_union (grammars : seq (@var Vt * (@grammar Tt Vt))): @grammar Tt labeled_Vt :=
+    Fixpoint grammar_union (grammars : seq.seq grammar_pair): @grammar Tt labeled_Vt :=
       match grammars with
         |  [] => []
         |  (g::t) => label_grammar_and_add_start_rule (length t) g ++ (grammar_union t)
@@ -85,21 +87,16 @@ Module Union.
           In a (u ++ v ++ w).
       Proof.
         intros A a u v w; split; intros IN.
-        { destruct IN as [IN|IN].
-          { apply in_or_app; right.
-              by apply in_or_app; left. }
-          { apply in_app_or in IN.
-              by destruct IN as [IN|IN]; auto. }
-        }
-        { apply in_app_or in IN.
-          destruct IN as [IN|IN].
-          { by right; apply in_or_app; auto. }
-          { apply in_app_or in IN.
-            destruct IN as [IN|IN].
-            { by left. }
-            { by right; apply in_or_app; auto. }
-          }
-        }
+        - destruct IN as [IN|IN].
+          + apply in_or_app; right. apply in_or_app; left. exact IN.
+          + apply in_app_or in IN. destruct IN as [IN|IN].
+            * apply in_or_app; left. exact IN.
+            * apply in_or_app; right. apply in_or_app; right. exact IN.
+        - apply in_app_or in IN. destruct IN as [IN|IN].
+          + right. apply in_or_app; left. exact IN.
+          + apply in_app_or in IN. destruct IN as [IN|IN].
+            * left. exact IN.
+            * right. apply in_or_app; right. exact IN.
       Qed.
 
       Lemma app_label_phrase:
@@ -230,8 +227,9 @@ Module Union.
       Proof.
         intros st g gs word DER.
         unfold grammar_to_language; unfold grammar_to_language in DER.
-        rewrite (label_phrase_for_word (length gs)).  
-        rewrite -[label_phrase (Tt:=Tt) (Vt:=Vt) _ _]cats0 -[_ ++ []]cat0s.
+        rewrite (label_phrase_for_word (length gs)).
+        rewrite -[label_phrase (Tt:=Tt) (Vt:=Vt) _ _]cats0.
+        rewrite -(cat0s (label_phrase (Tt:=Tt) (Vt:=Vt) (length gs) (to_phrase word) ++ [])).
         apply (replN (B := (V (lV (length gs) st)))).
         { by apply rDer; left. }
         { by apply der_in_grammar_implies_der_in_union_grammar_1. }
@@ -245,15 +243,14 @@ Module Union.
            a) Case where we can use der_in_grammar_implies_der_in_union_grammar_2 lemma
            b) Case where we can just use inductive hypothesis. *)      
       Lemma same_union_forward:
-        forall (grammars: seq (var * grammar)) word,
+        forall (grammars: seq.seq (prod var grammar)) word,
           (exists s_l,
             Derivation.language (snd s_l) (fst s_l) (to_phrase word) /\ In s_l grammars) ->
           grammar_to_language (V (start Vt), grammar_union grammars) word.
       Proof.
         move => grammars word [[st gr] [[DER TER] IN]]; simpl in DER.
         unfold grammar_to_language in *.
-        About in_split.
-        have Fact: forall A l x, In x l -> exists l1 l2 : seq A, l = (l1 ++ (x :: l2)).
+        have Fact: forall A l x, In x l -> exists l1 l2 : seq.seq A, l = (l1 ++ (x :: l2)).
         { clear; intros ? ? ? IN.
           induction l; first by done.
           simpl in IN; move: IN => [EQ|IN]; [clear IHl; subst| ].
@@ -288,7 +285,7 @@ Module Union.
       (* In this section we prove several obvious properties of the updated grammar. *)
       Section GeneralFacts.
         
-        Variable grammars: seq (var * grammar).
+        Variable grammars: seq.seq (prod var grammar).
         
         Lemma der_in_union_simpl_grammar_implies_der_in_union_grammar:
           forall var phrase,
@@ -338,13 +335,19 @@ Module Union.
             destruct IN; last by done.
               by destruct a.
           }
-          { intros n v0 ? ?. 
-            apply inner in H1.
-            destruct H1.
-            - destruct B as [[]].
-              + by eapply IHder1, inner; eauto.
-              + by eapply IHder2. 
-            - by eapply IHder1, inner; eauto.
+          { intros n v0 ? ?; apply inner in H1; destruct H1.
+            - destruct B as [l]; destruct l as [|n' v'].
+              + apply (IHder1 n v0 Heqst).
+                apply in_or_app; right.
+                apply in_or_app; left.
+                by now left.
+              + apply (IHder2 n' v' (reflexivity _)) in H1.
+                exact H1.
+            - apply (IHder1 n v0 Heqst).
+              apply in_app_or in H1.
+              destruct H1 as [H1|H1].
+              { apply in_or_app; left. exact H1. }
+              { apply in_or_app; right. apply in_or_app; right. exact H1. }
           }
         Qed.   
         
@@ -377,7 +380,7 @@ Module Union.
               exfalso.
               rewrite Heqst in DER1.
               eapply updated_derivation_doesnot_contain_start_symbol; eauto 2.
-                by apply inner; eauto 2.
+                by now apply in_or_app; right; apply in_or_app; left; left.
             }
           }
         Qed. 
@@ -408,48 +411,41 @@ Module Union.
               (forall lhs rhs, In (R lhs rhs) G -> ~ In (Vs (V (start Vt))) rhs) ->
               der G (V (lV n0 v0)) p ->
               ~ In (Vs (V (start Vt))) p.
-          { intros ? ? ? ? no_start_rule ? ?.
+          { intros G n0 v0 p no_start_rule H.
             remember (V (lV n0 v0)) as st.
             revert n0 v0 Heqst.
             induction H.
-            - intros.
-              rewrite Heqst in H0.
-              destruct H0.
-              discriminate.
-              contradiction.
-            - intros.
-              apply (no_start_rule A l H).
-              exact H0.
-            - intros.
-              apply inner in H0.
-              destruct H0.
-              destruct B.
-              destruct l.
-              apply IHder1 with (n0:=n0) (v0:=v0).
-              apply inner.
-              auto.
-              exact Heqst.
-              apply IHder2 with (n0:=n) (v0:=v1).
-              exact H0.
-              reflexivity.
-              apply IHder1 with (n0:=n0) (v0:=v0).
-              apply inner.
-              right.
-              exact H0.
-              exact Heqst.
+            { intros ? ? EQ IN. rewrite EQ in IN. by destruct IN. }
+            { intros ? ? Heqst IN. apply (no_start_rule A l H). exact IN. }
+            { intros n v0 ? ?; apply inner in H1; destruct H1.
+              - destruct B as [l]; destruct l as [|n' v'].
+                + apply (IHder1 n v0 Heqst).
+                  apply in_or_app; right.
+                  apply in_or_app; left.
+                  by now left.
+                + apply (IHder2 n' v' (reflexivity _)) in H1.
+                  exact H1.
+              - apply (IHder1 n v0 Heqst).
+                apply in_app_or in H1.
+                destruct H1 as [H1|H1].
+                { apply in_or_app; left. exact H1. }
+                { apply in_or_app; right. apply in_or_app; right. exact H1. }
+            }
           }
-          intros G ? ? ? word1 word2 DER.
-          eapply no_start_in_der_abdtract with (p := (word1 ++ [Vs (V (start Vt))] ++ word2)); eauto; last first.
-          intros ? l IN1 IN2; clear DER.
-          induction G; first by done.
-          destruct IN1; last by eapply IHG; eauto 2.
-          destruct a as [[v0] p].
-          injection H as H1 H2.
-          rewrite <- H2 in IN2.
-          clear IHG H1 H2.
-          induction p; first by done.
-          destruct IN2; last by eapply IHp; eauto 2.
-            by destruct a.
+          intros G label1 label2 var0 word1 word2 DER.
+          apply (no_start_in_der_abdtract (label_grammar label1 G) label2 var0 (word1 ++ [Vs (V (start Vt))] ++ word2)).
+          { intros ? l IN1 IN2; clear DER.
+            induction G; first by now eauto.
+            destruct IN1; last by eapply IHG; eauto 2.
+            destruct a as [[v0] p].
+            injection H as H1 H2.
+            rewrite <- H2 in IN2.
+            clear IHG H1 H2.
+            induction p; first by now done.
+            destruct IN2; last by eapply IHp; eauto 2.
+              by destruct a. }
+          { exact DER. }
+          { apply in_or_app; right. apply in_or_app; left. by now left. }
         Qed.             
 
         Lemma labels_in_derivation_are_consistent:
@@ -489,17 +485,13 @@ Module Union.
                   exact H. 
                 }
                 {
-                  assert (n = n1).
-                  apply (IHder2 n1 v2 n v1).
-                  reflexivity.
-                  exact H1.
-                  assert (n1 = n0).
-                  apply (IHder1 n0 v0 n1 v2).
-                  exact EQ.
-                  apply inner.
-                  auto.
-                  rewrite <- H3.
-                  exact H2.
+                  have H_n_eq_n1 : n = n1.
+                  apply (IHder2 n1 v2 n v1). reflexivity. exact H1.
+                  have H_in : In (Vs (V (lV n1 v2))) (u ++ [Vs (V (lV n1 v2))] ++ w).
+                  apply inner; left. now left.
+                  have H_n1_eq_n0 : n1 = n0.
+                  apply (IHder1 n0 v0 n1 v2). exact EQ. exact H_in.
+                  exact (eq_trans H_n_eq_n1 H_n1_eq_n0).
                 }
               }
               { apply (IHder1 n0 v0 n v1); first by done.
@@ -620,13 +612,14 @@ Module Union.
             { rewrite HeqA in H.
               apply Logic.eq_sym, (labels_in_derivation_are_consistent H) with (var' := v0).
               apply inner.
-              auto.
+              left. now left.
             }
             apply (replN (B := v0)).
             apply IHder1.
             exact HeqA.
             unfold label_phrase.
-            rewrite map_cat.
+            rewrite List.map_app.
+            rewrite List.map_app.
             unfold label_phrase in H2.
             rewrite <- H2.
             simpl.
@@ -640,7 +633,7 @@ Module Union.
         Qed.        
         
         Lemma derivability_in_grammar_implies_derivability_in_union_grammar:
-          forall (grammars: seq (var * grammar)) grammar start label word,           
+          forall (grammars: seq.seq (prod var grammar)) grammar start label word,           
             In (start, grammar) grammars ->
             der (label_grammar label grammar) (V (lV label start)) (to_phrase word) ->
             language_list_union (map grammar_to_language grammars) word.
@@ -663,7 +656,7 @@ Module Union.
       Section ChooseGrammarWithCorrectLabel.
         
         Lemma choose_labeled_grammar:
-          forall (grammars: seq (var * grammar)) phrase,
+          forall (grammars: seq.seq (prod var grammar)) phrase,
             der (grammar_union grammars) (V (start Vt)) phrase ->
             phrase = [Vs (V (start Vt))] \/
             exists grammar var grammars1 grammars2,
@@ -754,7 +747,7 @@ Module Union.
       Section CutGrammars.
 
         Lemma labels_in_derivation_are_consistent_2:
-          forall (grammars: seq (var * grammar)) label var phrase,
+          forall (grammars: seq.seq (prod var grammar)) label var phrase,
             der (label_list_of_grammars grammars) (V (lV label var)) phrase ->
             forall label' var', In (Vs (V (lV label' var'))) phrase -> label = label'.
         Proof.
@@ -788,7 +781,7 @@ Module Union.
             injection H as H.
             auto.
             auto. } 
-          { intros n0 v0 v1 n ? ?. 
+          { intros n0 v0 v1 n ? ?.
             apply inner in H1.
             destruct H1.
             destruct B.
@@ -797,7 +790,7 @@ Module Union.
             eapply simpl_updated_derivation_doesnot_contain_start_symbol in H.
             exfalso.
             apply H.
-            eapply inner; eauto 2.
+            apply inner; left. now left.
             assert (n = n1).
             apply Logic.eq_sym, (IHder2 n1 v2 v1).
             reflexivity.
@@ -806,13 +799,13 @@ Module Union.
             apply Logic.eq_sym, (IHder1 n0 v0 v2).
             exact Heqst.
             apply inner.
-            auto.
-            rewrite <- H3.
-              by apply Logic.eq_sym. 
-              apply (IHder1 n0 v0 v1).
-              exact Heqst.
-              apply inner.
-              auto. }
+            left. now left.
+            rewrite <- H3. rewrite H2. reflexivity.
+            apply (IHder1 n0 v0 v1 n).
+            exact Heqst.
+            apply inner.
+            right.
+            exact H1. }
         Qed.         
 
         
@@ -854,19 +847,19 @@ Module Union.
               rewrite Heqst in DER1.
               apply (simpl_updated_derivation_doesnot_contain_start_symbol DER1).  
               apply inner.
-              auto.
+              left. now left.
             + apply (replN (B := (V (lV n v1)))).
               apply (IHDER1 n0 v0).
               exact NEQ.
               apply Heqst.
               apply (IHDER2 n v1).
               clear IHDER1 IHDER2.
-              assert (n = n0).
-              rewrite Heqst in DER1. 
-              apply Logic.eq_sym, (labels_in_derivation_are_consistent_2 DER1) with (var' := v1) .
-              apply inner.
-              left.
-              auto.
+              assert (H : n = n0).
+              { rewrite Heqst in DER1.
+                apply Logic.eq_sym, (labels_in_derivation_are_consistent_2 DER1) with (var' := v1) .
+                apply inner.
+                left.
+                now left. }
               rewrite H.
               exact NEQ.
               reflexivity.
@@ -876,7 +869,7 @@ Module Union.
 
 
         Lemma label_is_bounded_by_grammar_union_length: 
-          forall (grammars: seq (var * grammar)) label var phrase,
+          forall (grammars: seq.seq (prod var grammar)) label var phrase,
             length grammars <= label ->
             ~ In (R (V (lV label var)) phrase) (label_list_of_grammars grammars).
         Proof.
@@ -935,7 +928,7 @@ Module Union.
             rewrite Heqst in H0_.
             apply (simpl_updated_derivation_doesnot_contain_start_symbol H0_).  
             apply inner.
-            auto. 
+            left. now left.
             apply (replN (B := (V (lV n v1)))).
             apply (IHder1 label v0).
             exact H.
@@ -946,7 +939,7 @@ Module Union.
             rewrite Heqst in H0_.
             apply Logic.eq_sym, (labels_in_derivation_are_consistent_2 H0_ (var' :=v1)).
             apply inner.
-            auto.
+            left. now left.
             rewrite H0.
             auto.
           }
@@ -983,7 +976,7 @@ Module Union.
          (4) And finally, we apply derivability_in_grammar_implies_derivability_in_union_grammar lemma
               to "unlabel" the resulting grammar. *)
       Lemma same_union_backward:
-        forall (grammars: seq (var * grammar)) word,
+        forall (grammars: seq.seq (prod var grammar)) word,
           grammar_to_language (V (start Vt), grammar_union grammars) word ->
           exists s_l,
             Derivation.language (snd s_l) (fst s_l) (to_phrase word) /\ In s_l grammars.
@@ -1000,14 +993,14 @@ Module Union.
         { apply update_grammar_simpl_is_injective with (label := length v). 
             by rewrite -label_phrase_for_word. }
         { by apply word_remains_terminal. }
-        { by rewrite -cat1s; apply in_or_app; right; apply in_or_app; left. }
-      Qed.      
+        { by apply in_or_app; right; left. }
+      Qed.
       
     End Backward.
 
     Section MainTheorem2.
 
-      Variable grammars: seq (var * grammar).
+      Variable grammars: seq.seq (prod var grammar).
       
       Theorem correct_union:
         forall word, 

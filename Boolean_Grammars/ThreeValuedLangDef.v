@@ -1,6 +1,6 @@
 (* Require Import List. 
 Import ListNotations. 
-Require Import Fin.
+From Stdlib Require Import Fin.
 From mathcomp Require Import ssreflect ssrbool eqtype ssrnat seq fintype bigop path ssrfun.
 
 

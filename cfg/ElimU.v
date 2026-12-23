@@ -1,4 +1,4 @@
-Require Export Derivation.
+Require Export fl.cfg.Derivation.
 
 Module ElimU.
 

@@ -31,7 +31,7 @@ has never compiled under the current `_CoqProject`.
 
 ## Subtasks
 
-### S1: Adopt the agent workflow (AGENTS.md, skills, docs, templates) [done]
+### S1: Adopt the agent workflow (AGENTS.md, skills, docs, templates) [done d2ad8a3]
 
 **Code:** none (no `.v` changes)
 **Tests:** none — pure infrastructure
@@ -58,7 +58,7 @@ has never compiled under the current `_CoqProject`.
 - This file (`tasks/detailed_plan.md`) is created here and mirrored to the
   task issue via `scripts/sync_plan_comment.py 13`.
 
-### S2: Source compatibility fixes (Rocq 9.3)
+### S2: Source compatibility fixes (Rocq 9.3) [done 8fe37f8]
 
 **Code:** import fixes across `aut/`, `cfg/`, `GLL/`, `int/`,
 `Boolean_Grammars/` (in place, pre-`src/`):
@@ -83,6 +83,18 @@ has never compiled under the current `_CoqProject`.
   order.
 - Any file that fails for a reason beyond the mechanical fixes is a BLOCKED
   condition — report, do not weaken.
+
+**Note (done):** beyond the mechanical import/API fixes, a handful of proofs
+needed body repairs caused by MathComp 2.6 / Rocq 9.3 semantic changes — none
+weakened (no `admit` added, logical content preserved):
+- `lfpE` now carries a `mono F` premise, so `rewrite lfpE` spawns a side goal
+  (`aut/myhill_nerode.v` `equiv_suffix_equal`): `; last by …` → explicit bullets.
+- `rewrite` no longer rewrites through an implication `IH : P -> eq`
+  (`int/Intersection.v` `to_word_cat`): `rewrite IHw` → `rewrite (IHw _)` + bullets.
+- `chomsky_derivability_induction` parameter names `w0/r0/G0` → `w/r/G`.
+- `eauto`/`auto` no longer close `In x [x]` (`int/Union.v`): → `left. now left.`;
+  `map_cat` → `List.map_app`.
+- `EqMixin`/`EqType` → `hasDecEq.Build` (`GLL/GLL.v`).
 
 ### S3: Structural migration + dune infrastructure
 

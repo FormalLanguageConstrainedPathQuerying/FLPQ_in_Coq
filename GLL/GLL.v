@@ -1,8 +1,9 @@
-Require Import List.
+From Stdlib Require Import List.
 
-Require Import cfg.Definitions cfg.Derivation int.Intersection.
+Require Import fl.cfg.Definitions fl.cfg.Derivation fl.int.Intersection.
 (* Require Import AUT.misc. *)
 
+From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrbool eqtype ssrnat seq fintype bigop.
 
 Module GLLMain.
@@ -127,8 +128,7 @@ Module GLLMain.
             by done.
         Defined.
         
-        Canonical ter_eqMixin := EqMixin eqterP.
-        Canonical ter_eqType := Eval hnf in EqType ter ter_eqMixin.
+        HB.instance Definition ter_eqType := hasDecEq.Build ter eqterP.
 
       End EqTer.
 
@@ -148,8 +148,7 @@ Module GLLMain.
             by move: H1 => /eqP H1; subst.
         Defined.
         
-        Canonical var_eqMixin := EqMixin eqvarP.
-        Canonical var_eqType := Eval hnf in EqType var var_eqMixin.
+        HB.instance Definition var_eqType := hasDecEq.Build var eqvarP.
 
       End EqVar.
 
@@ -171,8 +170,7 @@ Module GLLMain.
               by move: H1 => /eqP H1; subst.
         Defined.
         
-        Canonical symbol_eqMixin := EqMixin eqsymbolP.
-        Canonical symbol_eqType := Eval hnf in EqType symbol symbol_eqMixin.
+        HB.instance Definition symbol_eqType := hasDecEq.Build symbol eqsymbolP.
 
       End EqSymbol.
       
@@ -195,8 +193,7 @@ Module GLLMain.
               by apply/andP; split. }
         Defined.
         
-        Canonical grammar_slot_eqMixin := EqMixin eqGrammarSlotP.
-        Canonical grammar_slot_eqType := Eval hnf in EqType Grammar_Slot grammar_slot_eqMixin.
+        HB.instance Definition grammar_slot_eqType := hasDecEq.Build Grammar_Slot eqGrammarSlotP.
 
       End EqGrammarSlot.
       

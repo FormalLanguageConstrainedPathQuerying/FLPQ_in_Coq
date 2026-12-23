@@ -1,4 +1,4 @@
-Require Export Definitions Derivation Symbols.
+Require Export fl.cfg.Definitions fl.cfg.Derivation fl.cfg.Symbols.
 
 Module Dec_Empty.
 

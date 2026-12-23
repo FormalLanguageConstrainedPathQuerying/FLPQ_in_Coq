@@ -1,7 +1,7 @@
 (* Author: Christian Doczkal *)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path choice finset fingraph.
-Require Import Relations.
-Require Import tactics.
+From Stdlib Require Import Relations.
+Require Import fl.aut.tactics.
 
 Set Implicit Arguments.
 Unset Strict Implicit.

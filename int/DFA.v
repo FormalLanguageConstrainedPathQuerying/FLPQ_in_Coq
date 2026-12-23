@@ -1,5 +1,4 @@
-Require Import List.
-Require Import Fin.
+From Stdlib Require Import List Fin.
 
 Require Import fl.cfg.Definitions.
 Require Import fl.int.Base2.

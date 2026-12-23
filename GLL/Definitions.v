@@ -1,10 +1,8 @@
-Require Import Coq.Relations.Relation_Definitions.
-Require Import Coq.Relations.Relation_Operators.
-Require Import Coq.Sets.Ensembles.
-Require Import Coq.Sets.Finite_sets.
+From Stdlib Require Import Relations.Relation_Definitions Relations.Relation_Operators Sets.Ensembles Sets.Finite_sets.
 
-Require Import cfg.Definitions (* cfg.Derivation int.Intersection. *).
+Require Import fl.cfg.Definitions (* fl.cfg.Derivation fl.int.Intersection. *).
 (* Require Import GLL.GLL. *)
+From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrbool ssrfun eqtype ssrnat seq bigop fintype fingraph finfun finset choice.
 
 Section RA.
@@ -32,8 +30,7 @@ Section RA.
             by inversion H as [H']; move: H' => /eqP H'; subst.
         Defined. 
 
-        Canonical ter_eqMixin := Eval hnf in EqMixin eqterP.
-        Canonical ter_eqType := Eval hnf in EqType ter ter_eqMixin.
+        HB.instance Definition ter_eqType := hasDecEq.Build ter eqterP.
 
       End EqTer. 
       
@@ -49,8 +46,7 @@ Section RA.
             by intros t; destruct t.
         Qed.
         
-        Definition ter_choiceMixin := CanChoiceMixin hz_of_terK.
-        Canonical ter_choiceType := Eval hnf in ChoiceType ter ter_choiceMixin.
+        HB.instance Definition ter_choiceType := Choice.copy ter (can_type hz_of_terK).
 
       End ChoiceTypeTer.
 
@@ -58,8 +54,7 @@ Section RA.
 
         Variable T: countType.
         
-        Definition ter_countMixin := CanCountMixin (@hz_of_terK T).
-        Canonical ter_countType := Eval hnf in CountType ter ter_countMixin.
+        HB.instance Definition ter_countType := Countable.copy ter (can_type (@hz_of_terK T)).
         
       End CountTypeTer.
 
@@ -67,16 +62,21 @@ Section RA.
         
         Variable T: finType.
         
-        Definition ter_enum := map (@Definitions.T _) (Finite.enum T).
+        Definition ter_enum := map (@Definitions.T _) (enum T).
         
         Lemma ter_enumP: Finite.axiom ter_enum.
         Proof.
-          intros x; destruct x as [t].
-            by rewrite //= count_map enumP.
+          move=> x; destruct x as [t].
+          rewrite /ter_enum count_map.
+          have H : preim Definitions.T (pred1 (Definitions.T t)) =1 pred1 t.
+            by move=> y; now reflexivity.
+          have H2 : count (preim Definitions.T (pred1 (Definitions.T t))) (enum T)
+                   = count (pred1 t) (enum T).
+            by apply: (eq_count H (enum T)).
+          rewrite H2 enumT. by exact: (enumP t).
         Qed.
         
-        Definition ter_finMixin := FinMixin ter_enumP.
-        Canonical ter_finType := Eval hnf in FinType ter ter_finMixin.
+        HB.instance Definition ter_finType := isFinite.Build ter ter_enumP.
         
       End FinTypeTer.
 
@@ -100,8 +100,7 @@ Section RA.
             by inversion H as [H']; move: H' => /eqP H'; subst.
         Defined. 
 
-        Canonical var_eqMixin := Eval hnf in EqMixin eqvarP.
-        Canonical var_eqType := Eval hnf in EqType var var_eqMixin.
+        HB.instance Definition var_eqType := hasDecEq.Build var eqvarP.
 
       End EqVar. 
       
@@ -115,8 +114,7 @@ Section RA.
         Lemma hz_of_varK : cancel from_var to_var.
         Proof. by intros t; destruct t. Qed.
         
-        Definition var_choiceMixin := CanChoiceMixin hz_of_varK.
-        Canonical var_choiceType := Eval hnf in ChoiceType var var_choiceMixin.
+        HB.instance Definition var_choiceType := Choice.copy var (can_type hz_of_varK).
 
       End ChoiceTypeVar.
 
@@ -124,8 +122,7 @@ Section RA.
 
         Variable T: countType.
         
-        Definition var_countMixin := CanCountMixin (@hz_of_varK T).
-        Canonical var_countType := Eval hnf in CountType var var_countMixin.
+        HB.instance Definition var_countType := Countable.copy var (can_type (@hz_of_varK T)).
         
       End CountTypeVar.
 
@@ -133,16 +130,21 @@ Section RA.
         
         Variable T: finType.
         
-        Definition var_enum := map (@Definitions.V _) (Finite.enum T).
+        Definition var_enum := map (@Definitions.V _) (enum T).
         
         Lemma var_enumP: Finite.axiom var_enum.
         Proof.
-          intros x; destruct x as [t].
-            by rewrite //= count_map enumP.
+          move=> x; destruct x as [t].
+          rewrite /var_enum count_map.
+          have H : preim Definitions.V (pred1 (Definitions.V t)) =1 pred1 t.
+            by move=> y; now reflexivity.
+          have H2 : count (preim Definitions.V (pred1 (Definitions.V t))) (enum T)
+                   = count (pred1 t) (enum T).
+            by apply: (eq_count H (enum T)).
+          rewrite H2 enumT. by exact: (enumP t).
         Qed.
         
-        Definition var_finMixin := FinMixin var_enumP.
-        Canonical var_finType := Eval hnf in FinType var var_finMixin.
+        HB.instance Definition var_finType := isFinite.Build var var_enumP.
         
       End FinTypeVar.      
 
@@ -184,7 +186,7 @@ Section RA.
     Section Examples.
      
       Variable States T: finType.
-      Let Ters := Eval hnf in [finType of (@ter T)].
+      Let Ters : finType := @ter T.
 
       Variable t1: T.
       Let ter_t1: Ters := Definitions.T t1.

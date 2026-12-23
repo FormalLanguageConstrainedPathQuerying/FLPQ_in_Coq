@@ -1,4 +1,4 @@
-Require Export cfg.Definitions.
+Require Export fl.cfg.Definitions.
 
 Module Symbols.
 
@@ -152,7 +152,7 @@ Module Symbols.
     Lemma sless_monotone m n s :
       m <= n -> sless m s -> sless n s.
     Proof.
-      unfold sless ; destruct s as [[i] | [i]] ; simpl ; omega.
+      unfold sless ; destruct s as [[i] | [i]] ; simpl ; lia.
     Qed.
 
     (** compute maximal symbol of a grammar *)
@@ -181,7 +181,7 @@ Module Symbols.
       induction u as [| s' u IHu] ; try now destruct H.
       simpl. decide (sless (maxSymbRule u) s') ; destruct H as [H | H] ; try (rewrite <- H) ; auto.
       unfold sless in n.
-      setoid_transitivity (maxSymbRule u) ; auto ; omega.
+      setoid_transitivity (maxSymbRule u) ; auto ; lia.
     Qed.
 
     Lemma maxSymb_corr G s n :
@@ -197,9 +197,9 @@ Module Symbols.
         assert (H4 : s el (Vs A :: u)) by (destruct H1 as [H1 | H1] ; try rewrite H1 ; auto).
         apply maxSymbRule_corr in H4.
         decide (maxSymbRule (Vs A :: u) < maxSymb Gr n) ; auto.
-        apply sless_monotone with (m := maxSymbRule (Vs A :: u)) ; auto ; omega.
+        apply sless_monotone with (m := maxSymbRule (Vs A :: u)) ; auto ; lia.
       - decide (maxSymbRule (Vs A' :: u') < maxSymb Gr n) ; auto.
-        apply sless_monotone with (m := maxSymb Gr n) ; auto ; omega.
+        apply sless_monotone with (m := maxSymb Gr n) ; auto ; lia.
     Qed.
 
     (** fresh variables *)
@@ -214,8 +214,8 @@ Module Symbols.
       apply maxSymb_corr with (n := 0) in H.
       unfold sless in H. unfold sless'.
       destruct s' as [[i] | [i]] ; simpl in * .
-      rewrite Id3. omega.
-      rewrite Id3. omega.
+      rewrite Id3. lia.
+      rewrite Id3. lia.
     Defined.
 
     Lemma fresh_symbs G s :
@@ -224,7 +224,7 @@ Module Symbols.
       intros N Sy.
       specialize (N s Sy).
       simpl in N. unfold sless' in N.
-      destruct s as [ [i] | [i] ]; omega.
+      destruct s as [ [i] | [i] ]; lia.
     Qed.  
 
   End FreshVariables.

@@ -1,7 +1,7 @@
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq choice fintype fingraph finfun finset.
 
-Require Import misc.
-Require Import regexp.
+Require Import fl.aut.misc.
+Require Import fl.aut.regexp.
 
 Set Implicit Arguments.
 
@@ -104,7 +104,7 @@ Module Automata.
 
     End DFA.
 
-    Implicit Arguments Build_dfa [dfa_state]. 
+    Arguments Build_dfa [dfa_state]. 
 
 
     (** Non-deterministic automata. **)
@@ -188,7 +188,7 @@ Module Automata.
 
     End NFA.
 
-    Implicit Arguments Build_nfa [nfa_state]. 
+    Arguments Build_nfa [nfa_state]. 
 
     (** We define the powerset construction to obtain
    a deterministic automaton from a non-deterministic one. **) 

@@ -1,4 +1,4 @@
-Require Export Derivation.
+Require Export fl.cfg.Derivation.
 
 Module Dec_Word.
 
@@ -43,7 +43,7 @@ Module Dec_Word.
           let
             M' := @fsts_comb _ _ D M v
           in let
-            S := @filter _ (fun e => match e with (s', _) => s = s' end) (filter_prod_dec _ _ _) M
+            S := @filter _ (fun e => match e with (s', _) => s = s' end) (filter_prod_dec _) M
           in
           @product _ _ _ (fun s M => s :: M) S M'
       end.

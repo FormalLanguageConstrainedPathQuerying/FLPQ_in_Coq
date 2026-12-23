@@ -1,5 +1,5 @@
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path choice finset fingraph.
-Require Import automata regexp misc.
+Require Import fl.aut.automata fl.aut.regexp fl.aut.misc.
 
 Set Implicit Arguments.
 

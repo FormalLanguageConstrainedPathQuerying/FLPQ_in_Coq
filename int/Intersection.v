@@ -1,8 +1,8 @@
-Require Import List.
+From Stdlib Require Import List.
 
 Require Import fl.cfg.Base fl.cfg.Definitions fl.cfg.Dec_Empty fl.cfg.Binarize fl.cfg.Chomsky.
 Require Import (* fl.int.Base2 *) (* INT.DFA*) fl.int.ChomskyInduction .
-Require Import Fin.
+From Stdlib Require Import Fin.
 Require Import fl.int.DFA fl.int.Union.
 
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq choice fintype bigop fingraph finfun finset.
@@ -112,14 +112,14 @@ Module Intersection.
         intros.
         induction word1 as [|a w]; auto.
         destruct a as [t|v]; simpl in *.
-        rewrite IHw; [reflexivity|].
-        intros s EL.
-        apply H; right; exact EL.
-        exfalso.
-        unfold terminal in *.
-        assert(EL: In (Vs v) (Vs v :: w)); auto.
-        destruct  (H _ EL).
-        inversion H1.
+        - rewrite (IHw _).
+          - intros s EL. apply H; right; exact EL.
+          - reflexivity.
+        - exfalso.
+          unfold terminal in *.
+          assert(EL: In (Vs v) (Vs v :: w)); auto.
+          destruct  (H _ EL).
+          inversion H1.
       Qed.
 
     End TerminalProp.
@@ -695,7 +695,7 @@ Module Intersection.
             assert (P2: thi3 (from, r, to) = thi3 (unVar (V (from, r, to)))). simpl; reflexivity.
             rewrite P1; rewrite P2; clear P1 P2.
             apply chomsky_derivability_induction
-            with (w0 := to_phrase w) (r0 := V (from, r, to)) (G0 := convert_rules G next); auto; simpl.
+            with (w := to_phrase w) (r := V (from, r, to)) (G := convert_rules G next); auto; simpl.
             { apply remains_chomsky; auto. }
             { clear H r.
               intros. 
@@ -747,7 +747,7 @@ Module Intersection.
               - reflexivity.
               - rewrite IHw. reflexivity. }
             rewrite <- EQ.
-            apply chomsky_derivability_induction with (G0 := convert_rules G next) (r0 := r) (w0 := to_phrase w); auto.
+            apply chomsky_derivability_induction with (G := convert_rules G next) (r := r) (w := to_phrase w); auto.
             { apply remains_chomsky; auto. }
             { intros r' t IN.
               destruct r' as [[[from r'] to]]; simpl in *.

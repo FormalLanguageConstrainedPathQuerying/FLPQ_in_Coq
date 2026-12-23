@@ -2,7 +2,13 @@
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path. 
 
 (** A slightly extended version of [done] using eassumption and rewriting
-logical connectives *)
+logical connectives.
+
+Note: the original (MathComp 1.6-era) version had a
+[case not_locked_false_eq_true; assumption] branch; that lemma and the
+[locked] constant it referred to were removed from MathComp 2.x, and in
+Rocq 9 [case H] on [H : P -> False] is a no-op, so the branch is dropped —
+[eassumption] in the loop above already covers the assumption case. *)
 Ltac done := trivial; hnf in |- *; intros; 
 (
   solve [ 
@@ -15,7 +21,6 @@ Ltac done := trivial; hnf in |- *; intros;
         | rewrite ?andbT ?andbF ?orbT ?orbF
       ]
     )
-    | case not_locked_false_eq_true; assumption
     | match goal with
         | H:~ _ |- _ => solve [ case H; trivial ]
       end 

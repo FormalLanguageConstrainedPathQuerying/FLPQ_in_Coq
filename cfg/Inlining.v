@@ -1,4 +1,4 @@
-Require Export Derivation.
+Require Export fl.cfg.Derivation.
 
 Module Inlining.
 
@@ -59,7 +59,7 @@ Module Inlining.
       do 2 f_equal. apply substL_undo.
       intros H.
       assert (H0 : (Vs B) el symbs (R A u :: Gr)) by (simpl ; auto).
-      specialize (N (Vs B) H0). unfold sless' in N. destruct B ; simpl in N ; omega.
+      specialize (N (Vs B) H0). unfold sless' in N. destruct B ; simpl in N ; lia.
     Qed. 
 
     Hint Constructors derT.
@@ -107,7 +107,7 @@ Module Inlining.
       inv H0. apply derT_der_equiv.
       assert (H2 : R B v el (R B v :: G)) by auto.
       apply @substL_der with (u := v') in H2.
-      apply derT_trans with (v0 := v') ; eauto.
+      apply derT_trans with (v := v') ; eauto.
     Qed. 
     
     Hint Constructors der derL.
@@ -198,7 +198,7 @@ Module Inlining.
       inv D1. specialize (IHMr G u' D2).
       eapply der_subset with (G2 := R B v :: Mr ++ G) in IHMr ; auto.
       rewrite derT_der_equiv in *.
-      apply derT_trans with (v0 := u'); eauto.
+      apply derT_trans with (v := u'); eauto.
       now eapply substL_der.
     Qed.
 

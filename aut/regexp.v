@@ -2,8 +2,9 @@
     Authors: Thierry Coquand, Vincent Siles
 *)
 (* begin hide *)
+From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path. 
-Require Import glue.
+Require Import fl.aut.glue.
 
 Set Implicit Arguments. 
 Unset Strict Implicit. 
@@ -15,8 +16,6 @@ Section RegExp.
 Variable symbol : eqType.
 
 Definition word := seq symbol. 
-
-Canonical Structure word_eqType := [eqType of word]. 
 
 Definition language := pred word. 
 
@@ -177,9 +176,8 @@ elim :r1 r2 => [ | | | s | c hc | c1 hc1 c2 hc2 | c1 hc1 c2 hc2 | c1 hc1 c2 hc2 
 - case => //=. move => r hi; by rewrite (hc r hi).
 Qed.
 
-Definition regexp_eq_mixin := EqMixin regular_expression_eq_axiom.
-
-Canonical Structure regexp_eqType := EqType regular_expression regexp_eq_mixin.
+HB.instance Definition regexp_eqType :=
+  hasDecEq.Build regular_expression regular_expression_eq_axiom.
                                                             
 (** Function that translate a regexp into its associated language *)
 Fixpoint mem_reg e := 
@@ -195,7 +193,11 @@ Fixpoint mem_reg e :=
   | Not e1 => compl (mem_reg e1)
   end. 
 
-Canonical Structure req_exp_predType := mkPredType mem_reg. 
+(* MathComp 1.x `mkPredType mem_reg` -> 2.x `PredType mem_reg`: makes `word` a
+   predType whose predicate holders are regular expressions, so that
+   `x \in e` (x : word, e : regular_expression) means `mem_reg e x` (x is in
+   the language of e). Used implicitly by the `\in` notation in has_epsE. *)
+Canonical req_exp_predType := PredType (mem_reg : regular_expression -> pred word).
 
 
 (** The delta operator:
@@ -245,7 +247,7 @@ Proof.
 move => c x.
 rewrite -[_ \in Plus _ _]topredE /=.
 apply/idP/orP.
-- by move => h; left; rewrite inE h.
+- by move => h; left; exact h.
 case => //.
 Qed.
 

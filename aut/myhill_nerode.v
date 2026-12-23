@@ -1,6 +1,6 @@
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path choice finset fingraph.
-Require Import automata misc regexp.
-Require Import base.
+Require Import fl.aut.automata fl.aut.misc fl.aut.regexp.
+Require Import fl.aut.base.
 
 Set Implicit Arguments.
 Import Prenex Implicits.
@@ -284,9 +284,11 @@ Section MyhillNerode.
         move => H [H1 H2]. subst.
         by eauto.
       move => [a H].
-      apply mem_imset2; first by done.
-      rewrite !inE /=. apply/existsP.
-      exists a. exact H.
+      unfold distS.
+      apply: imset2_f.
+      by now done.
+      rewrite !inE /=.
+      by now apply/existsP; exists a; exact H.
     Qed.
 
     Lemma distSNP (dist: {set X*X}) x y:
@@ -416,16 +418,16 @@ Section MyhillNerode.
       apply: contraR.
       elim: w u v => [|a w IHw] u v.
         rewrite 2!cats0.
-        rewrite /distinct lfpE -/distinct /one_step_dist => H;
-          last by exact: one_step_dist_mono.
-        by rewrite /dist0  /= 3!in_set 2!cr_mem_L H.
+        rewrite /distinct lfpE -/distinct /one_step_dist => H.
+        - by exact: one_step_dist_mono.
+        - by rewrite /dist0  /= 3!in_set 2!cr_mem_L H.
       move => H.
-      rewrite /distinct lfpE -/distinct;
-        last by exact: one_step_dist_mono.
-      apply/one_step_distP. apply: Or33.
-      apply/distSP. exists a.
-      apply: IHw.
-      by rewrite -2!catA 2!(cr_mem_L_cat f_0).
+      rewrite /distinct lfpE -/distinct.
+      - by exact: one_step_dist_mono.
+      - apply/one_step_distP. apply: Or33.
+        apply/distSP. exists a.
+        apply: IHw.
+        by rewrite -2!catA 2!(cr_mem_L_cat f_0).
     Qed.
    
     Lemma distinct_not_suffix_equal u v:

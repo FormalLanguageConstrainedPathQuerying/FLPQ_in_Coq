@@ -14,7 +14,10 @@ Global Unset Strict Implicit.
 
 (* Load basic Coq libraries *)
 
-Require Export Omega List Morphisms.
+Require Export List Morphisms.
+Require Export Stdlib.micromega.Lia.
+Require Import Stdlib.Arith.Compare_dec.
+From Stdlib Require Export PeanoNat.
 
 Module Base.
   
@@ -33,8 +36,8 @@ Module Base.
     now eauto.
     clear x. intros n.
     induction n; intros y E. 
-    - exfalso; omega.
-    - apply D. intros x F.  apply IHn. omega.
+    - exfalso; lia.
+    - apply D. intros x F.  apply IHn. lia.
   Qed.
 
   Arguments size_recursion {X} sigma {p} _ _.
@@ -71,8 +74,8 @@ Module Base.
           + left. now rewrite B. 
           + destruct (A n) as [C|C].
             * left. now rewrite C. 
-            * right. simpl in C. omega. }
-      destruct (A (sigma x)), (B (sigma x)); auto; exfalso; omega.
+            * right. simpl in C. lia. }
+      destruct (A (sigma x)), (B (sigma x)); auto; exfalso; lia.
     Qed.
   End Iteration.
 
@@ -184,7 +187,7 @@ Module Base.
     intros x y. hnf. decide equality.
   Defined.
 
-  Global Instance nat_le_dec (x y : nat) : dec (x <= y) := 
+  Global Instance nat_le_dec (x y : nat) : dec (x <= y) :=
     le_dec x y.
 
   (** * Lists *)
@@ -219,7 +222,7 @@ Module Base.
     x::A <> A.
   Proof.
     intros B.
-    assert (C: |x::A| <> |A|) by (simpl; omega).
+    assert (C: |x::A| <> |A|) by (simpl; lia).
     apply C. now rewrite B.
   Qed.
 
@@ -449,7 +452,7 @@ We use the following lemmas from Coq's standard library List.
     Lemma incl_rcons x A B :
       A <<= x::B -> ~ x el A -> A <<= B.
 
-    Proof. intros C D y E. destruct (C y E) as [F|F]; congruence. Qed.
+    Proof. intros C D y E. destruct (C y E) as [F|F]; [congruence | exact F]. Qed.
 
     Lemma incl_lrcons x A B :
       x::A <<= x::B -> ~ x el A -> A <<= B.
@@ -457,7 +460,7 @@ We use the following lemmas from Coq's standard library List.
     Proof.
       intros C D y E.
       assert (F: y el x::B) by auto.
-      destruct F as [F|F]; congruence.
+      destruct F as [F|F]; [congruence | exact F].
     Qed.
 
     Lemma incl_app_left A B C :
@@ -865,19 +868,19 @@ We use the following lemmas from Coq's standard library List.
     Proof.
       revert B. 
       induction A as [|x A]; intros B D; simpl.
-      - omega.
+      - lia.
       - apply incl_lcons in D as [D D1].
         decide (x el A) as [E|E].
         + auto.
         + rewrite (card_in_rem D).
-          cut (card A <= card (rem B x)). omega.
+          cut (card A <= card (rem B x)). lia.
           apply IHA. auto.
     Qed.
 
     Lemma card_eq A B :
       A === B -> card A = card B.
     Proof.
-      intros [E F]. apply card_le in E. apply card_le in F. omega.
+      intros [E F]. apply card_le in E. apply card_le in F. lia.
     Qed.
 
     Lemma card_cons_rem x A :
@@ -894,7 +897,7 @@ We use the following lemmas from Coq's standard library List.
     Proof.
       destruct A as [|x A]; intros D.
       - reflexivity.
-      - exfalso. rewrite card_cons_rem in D. omega.
+      - exfalso. rewrite card_cons_rem in D. lia.
     Qed.
 
     Lemma card_ex A B :
@@ -902,7 +905,7 @@ We use the following lemmas from Coq's standard library List.
     Proof.
       intros D.
       decide (B <<= A) as [E|E].
-      - exfalso. apply card_le in E. omega.
+      - exfalso. apply card_le in E. lia.
       - apply list_exists_not_incl; auto.
     Qed.
 
@@ -918,7 +921,7 @@ We use the following lemmas from Coq's standard library List.
         + rewrite (IHA (rem B x)).
           * symmetry. apply rem_reorder, D.
           * auto.
-          * apply card_in_rem in D. omega.
+          * apply card_in_rem in D. lia.
     Qed.
 
     Lemma card_lt A B x :
@@ -927,7 +930,7 @@ We use the following lemmas from Coq's standard library List.
       intros D E F.
       decide (card A = card B) as [G|G].
       + exfalso. apply F. apply (card_equi D); auto.
-      + apply card_le in D. omega.
+      + apply card_le in D. lia.
     Qed.
 
     Lemma card_or A B :
@@ -936,7 +939,7 @@ We use the following lemmas from Coq's standard library List.
       intros D.
       decide (card A = card B) as [F|F].
       - left. apply card_equi; auto.
-      - right. apply card_le in D. omega.
+      - right. apply card_le in D. lia.
     Qed.
 
   End Cardinality.
@@ -1020,7 +1023,7 @@ We use the following lemmas from Coq's standard library List.
       - reflexivity.
       - decide (x el A) as [G|].
         + contradiction (E G).
-        + omega.
+        + lia.
     Qed.
 
   End Dupfree.
@@ -1300,9 +1303,9 @@ We use the following lemmas from Coq's standard library List.
             { apply card_lt with (x:=x); intuition. }
             assert (H: card (x :: J) <= card V).
             { apply card_le, incl_cons. apply B. apply it_incl. }
-            unfold sigma. omega.
+            unfold sigma. lia.
           + auto.
-        - unfold C, sigma. f_equal. change (card nil) with 0. omega.
+        - unfold C, sigma. f_equal. change (card nil) with 0. lia.
       Qed.
       
       Lemma closure x :

@@ -1,6 +1,6 @@
-Require Import Recdef.
+From Stdlib Require Import Recdef.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path choice finset fingraph.
-Require Import automata misc regexp re_standard re_fa.
+Require Import fl.aut.automata fl.aut.misc fl.aut.regexp fl.aut.re_standard fl.aut.re_fa.
 
 Set Implicit Arguments.
 Unset Strict Implicit.
@@ -69,7 +69,7 @@ Section AllButLastDef.
   Definition allbutlast xs := all p (belast xs).
 End AllButLastDef.
 
-Implicit Arguments allbutlast [X].
+Arguments allbutlast [X].
 
 Section AllButLast.
   Variable X: Type.

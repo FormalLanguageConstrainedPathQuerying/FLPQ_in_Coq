@@ -1,4 +1,4 @@
-Require Export Separate.
+Require Export fl.cfg.Separate.
 
 Module Binarize.
 
@@ -52,7 +52,7 @@ Module Binarize.
       intros H.
       induction G as [| [A u] G IHG] ; simpl in * ; [tauto | ].
       destruct u as [| s0 [| s1 [| s2 u]]] ; try now (simpl ; apply IHG ; intros H0 ; apply H ; f_equal).
-      simpl.  decide (S (S (| u |)) <= 2) as [D | D] ; omega.
+      simpl.  decide (S (S (| u |)) <= 2) as [D | D] ; lia.
     Qed.
 
     Lemma fp_bin G :
@@ -63,7 +63,7 @@ Module Binarize.
       decide (step' G' = G') as [D | D].
       - left. auto.
       - right. simpl. rewrite <- HeqG'.
-        apply count_decr in D. unfold step'. omega.
+        apply count_decr in D. unfold step'. lia.
     Qed.
 
     Lemma fp_binary G :
@@ -102,7 +102,7 @@ Module Binarize.
           right. exists A', (R A [s0 ; s1] :: Gr), B', u', s. repeat split ; try rewrite H0 ; auto using Base.equi_swap ; rewrite H1 ; auto 7 using Base.equi_swap.
         + destruct (@pickFresh _ _ _ _ _ _ G') as [B N].
           right. exists A, G, B, (s1 :: s2 :: u), s0. repeat split ; auto.
-          intros H. specialize (N (Vs B) H). unfold sless' in N. omega.
+          intros H. specialize (N (Vs B) H). unfold sless' in N. lia.
     Qed. 
     
     Lemma step_der_equiv G A u :
@@ -118,7 +118,7 @@ Module Binarize.
             apply H2. apply symbs_inv. exists A', (Vs B :: v). rewrite H0. split ; auto.
           + decide (@Vs Tt Vt B = Vs B) ; try tauto. rewrite app_nil_r. f_equal.
             apply substG_skip. intros H. apply H2.
-            apply symbs_subset with (G0 := Gr) ; auto. rewrite H0. auto. }
+            apply symbs_subset with (G := Gr) ; auto. rewrite H0. auto. }
                                                                                     rewrite der_equiv_G with (G1 := step G G) (G2 := R B v :: R A' [s; Vs B] :: Gr) by (rewrite Base.equi_swap ; auto).
         rewrite der_equiv_G with (G2 := R A' (s :: v) :: Gr) ; auto.
         rewrite <- RL. symmetry. eapply der_substG_G_equiv; eauto.
@@ -126,7 +126,7 @@ Module Binarize.
         + simpl. intros [H | H].
           { inv H. apply H2. apply symbs_inv. exists B, (s :: v). rewrite H0. split ; auto. }
           { apply symbs_dom in H. apply H2.
-            apply symbs_subset with (G0 := Gr) ; auto. rewrite H0. auto. }
+            apply symbs_subset with (G := Gr) ; auto. rewrite H0. auto. }
         + intros H. apply H2. apply symbs_inv. exists A', (s :: v). rewrite H0. split ; auto.
         + intros H. destruct (T (Vs B) H) as [t T']. inv T'.
     Qed. 

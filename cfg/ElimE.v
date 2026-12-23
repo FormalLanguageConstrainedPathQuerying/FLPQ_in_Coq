@@ -1,4 +1,4 @@
-Require Export Dec_Word.
+Require Export fl.cfg.Dec_Word.
 
 Module ElimE.
 
@@ -158,7 +158,7 @@ Module ElimE.
           apply derT_der_equiv in H2.
           rewrite H1.
           assert (H3 : derT G (Vs A :: u) ([] ++ [Vs A] ++ u)) by constructor.
-          apply derT_trans with (v0 := [] ++ [] ++ u) ; eauto.
+          apply derT_trans with (v := [] ++ [] ++ u) ; eauto.
         - replace (s :: u) with ([s] ++ u) by auto.
           replace (s :: v) with ([s] ++ v) by auto.
           apply derT_concat ; eauto.

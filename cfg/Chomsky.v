@@ -1,4 +1,4 @@
-Require Export Basics Separate Binarize ElimE ElimU.
+Require Export fl.cfg.Separate fl.cfg.Binarize fl.cfg.ElimE fl.cfg.ElimU.
 Local Open Scope program_scope.
 
 Module Chomsky.
@@ -24,10 +24,8 @@ Module Chomsky.
     
     Definition chomsky (G: @grammar Tt Vt) := efree G /\ uniform G /\ binary G /\ unitfree G.
     Definition normalize :=
-      elimU
-        ∘ elimE
-        ∘ (@sep Tt Vt _ _ TtToNat VtToNat NatToVt Id3)
-        ∘ (@bin Tt Vt     TtToNat VtToNat NatToVt Id3). 
+      fun x => elimU (elimE ((@sep Tt Vt _ _ TtToNat VtToNat NatToVt Id3)
+                            ((@bin Tt Vt TtToNat VtToNat NatToVt Id3) x))).
 
 
     (** * Normalization yields Chomsky normal form *)
@@ -67,7 +65,7 @@ Module Chomsky.
       apply TMP in H0.
       destruct H0 as [u' [H0 H1]].
       apply slist_length in H1.
-      specialize (H A u' H0). omega.
+      specialize (H A u' H0). lia.
     Qed. 
 
     Lemma binary_unit (G: @grammar Tt Vt) : binary G -> binary (elimU G).
@@ -144,7 +142,7 @@ Module Chomsky.
       rewrite @sep_language; eauto; try now apply bin_dom.
       rewrite elimE_language ; auto.
       rewrite unit_language.
-      unfold compose; split; eauto.
+      cbv beta; split; eauto.
     Qed. 
 
   End Chomsky.

@@ -1,6 +1,6 @@
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq fintype bigop path choice finset fingraph.
 
-Require Import regexp.
+Require Import fl.aut.regexp.
 
 Section Standard.
   Variable char: finType.

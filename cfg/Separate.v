@@ -1,4 +1,4 @@
-Require Export Inlining.
+Require Export fl.cfg.Inlining.
 
 Module Separate.
 
@@ -67,9 +67,9 @@ Module Separate.
               - exfalso. destruct D as [].
               - right. intros A' u' [H0 | H0] c H1 ; eauto.
                 inv H0. destruct H1 as [H1 | H1] ; now inv H1.
-              - left. exists a, A, (Ts b :: s :: u). repeat split ; simpl ; auto ; omega.
+              - left. exists a, A, (Ts b :: s :: u). repeat split ; simpl ; auto ; lia.
               - exfalso. destruct D as [D | D] ;  inv D.
-              - left. exists a, A, (Vs B :: s :: u). repeat split ; simpl ; auto ; omega. }
+              - left. exists a, A, (Vs B :: s :: u). repeat split ; simpl ; auto ; lia. }
     Qed.
 
     Definition step (G : @grammar Tt Vt) : @grammar Tt Vt.
@@ -101,14 +101,14 @@ Module Separate.
       count_sep (G ++ G') = count_sep G + count_sep G'.
     Proof.
       induction G as [| [A u] Gr IHGr] ; simpl ; try decide (| u | < 2) ; auto.
-      rewrite <- plus_assoc. now f_equal.
+      rewrite <- Nat.add_assoc. now f_equal.
     Qed.
 
     Lemma count_chars_substL u a B :
       count_chars u >= count_chars (substL u (Ts a) [Vs B]).
     Proof.
       induction u as [| [b | A] u] ; simpl ; auto.
-      decide (@Ts Tt Vt b = Ts a) ; simpl ; omega.
+      decide (@Ts Tt Vt b = Ts a) ; simpl ; lia.
     Qed.
 
     Lemma count_sep_substL G a B :
@@ -117,7 +117,7 @@ Module Separate.
       induction G as [| [A u] Gr IHGr] ; simpl ; auto.
       decide (| u | < 2) as [D | D] ; rewrite substL_length_unit with (x := Ts a) (x' := Vs B) (D := symbol_eq_dec) in D ;
       decide (| substL u (Ts a) [Vs B] | < 2) ; try tauto.
-      cut (count_chars u >=  count_chars (substL u (Ts a) [Vs B])) ; try omega.
+      cut (count_chars u >=  count_chars (substL u (Ts a) [Vs B])) ; try lia.
       apply count_chars_substL.
     Qed.
 
@@ -136,11 +136,11 @@ Module Separate.
       replace (u1 ++ Ts a :: u2) with (u1 ++ [Ts a] ++ u2) by auto.
       repeat rewrite substL_split.
       repeat rewrite count_chars_split.
-      repeat rewrite plus_assoc.
+      repeat rewrite Nat.add_assoc.
       cut (count_chars [Ts a] > count_chars (substL [Ts a] (Ts a) [Vs B])).
       - intros H2.
         pose (count_chars_substL u1 a B).
-        pose (count_chars_substL u2 a B). omega.
+        pose (count_chars_substL u2 a B). lia.
       - simpl. decide (@Ts Tt Vt a = Ts a) ; try tauto. auto.
     Qed.
 
@@ -153,11 +153,11 @@ Module Separate.
       replace (G1 ++ R A u :: G2) with (G1 ++ [R A u] ++ G2) by auto.
       do 2 rewrite substG_split.
       repeat rewrite count_sep_split.
-      repeat rewrite plus_assoc.
+      repeat rewrite Nat.add_assoc.
       cut (count_sep [R A u] > count_sep (substG [R A u] (Ts a) [Vs B])).
       - intros C. pose (C0 := count_sep_substL G1 a B).
-        pose (C1 := count_sep_substL G2 a B). omega.
-      - simpl. decide (| u | < 2) as [D | D] ; try omega.
+        pose (C1 := count_sep_substL G2 a B). lia.
+      - simpl. decide (| u | < 2) as [D | D] ; try lia.
         rewrite substL_length_unit with (x := Ts a) (x' := Vs B) (D := symbol_eq_dec) in D.
         decide (| substL u (Ts a) [Vs B] | < 2) ; try tauto.
         do 2 rewrite <- plus_n_O.
@@ -192,7 +192,7 @@ Module Separate.
       - destruct (pickFresh Id3 G) as [C N].
         destruct G ; inversion Ss.
         exfalso. assert (H5 : Vs C el symbs (r :: G)) by (rewrite <- Ss ; simpl ; auto).
-        specialize (N (Vs C) H5). unfold sless' in N. destruct B as [i] ; omega.      
+        specialize (N (Vs C) H5). unfold sless' in N. destruct B as [i] ; lia.      
       - intros A' u' Ru'. specialize (H A' u' Ru') ; auto.
     Qed.
 
@@ -232,7 +232,7 @@ Module Separate.
       destruct (pickFresh _ G) as [C N].
       apply substG_der_equiv ; auto.
       - intros H. inv H. apply symbs_dom in Do.
-        specialize (N (Vs C) Do). unfold sless' in N. omega.
+        specialize (N (Vs C) Do). unfold sless' in N. lia.
       - intros H5. inv H5.
     Qed.
 

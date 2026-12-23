@@ -1,4 +1,4 @@
-Require Import List.
+From Stdlib Require Import List.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq choice fintype bigop fingraph finfun finset.
 
 (* Add LoadPath "~/Git/YC_in_Coq/". *)

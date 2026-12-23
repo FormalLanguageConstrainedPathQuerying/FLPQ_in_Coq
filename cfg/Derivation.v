@@ -1,5 +1,5 @@
-Require Export Lists.
-Require Export Symbols.
+Require Export fl.cfg.Lists.
+Require Export fl.cfg.Symbols.
 
 Module Derivation.
 

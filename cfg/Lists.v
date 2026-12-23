@@ -137,7 +137,7 @@ Module Lists.
     Lemma slist_length X (p : X -> Prop) {D : forall x, dec (p x)} (xs ys : list X) :
       slist p xs ys -> |xs| <= |ys|.
     Proof.
-      induction 1 ; simpl ; omega.
+      induction 1 ; simpl ; lia.
     Qed.
 
     Lemma slist_pred X (p p' : X -> Prop) {D : forall x, dec (p' x)} (xs ys : list X)  :
