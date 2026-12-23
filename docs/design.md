@@ -102,14 +102,14 @@ subtask, and at review — live in the design-principles family:
   (`(using rocq …)` in `dune-project`, `rocq.theory` stanzas per directory).
   dune 3.24+ removed the old Coq build language, so a Coq 8.x + dune
   combination is no longer viable; dune also provides native docs
-  (`dune build @doc`), `.expected`-file testing, and IDE project files.
+  (rocqdoc), `.expected`-file testing, and IDE project files.
   Sources use `From Stdlib` (`From Coq` is deprecated since Rocq 9.0), and
   theory stanzas declare `(theories Stdlib)` because dune adds Corelib
   implicitly but not Stdlib.
 - **MathComp is an adopted dependency.** `aut`, `int`, `GLL`, and
   `Boolean_Grammars` are written in the MathComp (ssreflect) style; `cfg` is
   Stdlib-only. The dependency is declared in `flpq.opam` and in the
-  `libraries` field of the consuming `rocq.theory` stanzas. Do not add
+  `theories` field of the consuming `rocq.theory` stanzas. Do not add
   MathComp to `cfg` (or remove it from a layer) without recording the
   decision here.
 - **Proofs are the tests.** We do not maintain a separate unit-test suite for

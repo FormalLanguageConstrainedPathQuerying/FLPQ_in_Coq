@@ -48,6 +48,7 @@ A documentation update is complete when:
 - [ ] Any new architecture-related decision is documented in the `.v` file
       where it is realized; any new non-architecture (build/process) decision
       is recorded in `docs/design.md`.
-- [ ] `dune build @doc` succeeds (rocqdoc renders without error).
+- [ ] The per-sub-theory rocqdoc build succeeds (renders without error;
+      command in `docs/developer.md`).
 
 To build and check the docs, see the `build-docs` skill.

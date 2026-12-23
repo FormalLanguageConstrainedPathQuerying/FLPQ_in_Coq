@@ -19,7 +19,8 @@ only the gate semantics.
   compiles is verified.
 - **Independent re-check** — `rocqchk` over the dune build tree. Must report
   no errors.
-- **Docs build** — `dune build @doc` (rocqdoc). Must exit 0.
+- **Docs build** — the per-sub-theory rocqdoc build (command in
+  `docs/developer.md`). Must exit 0.
 
 The CI workflow (`.github/workflows/ci.yml`) is the source of truth for what
 the gate runs in CI; this skill only defines the gate semantics.
@@ -29,7 +30,8 @@ the gate runs in CI; this skill only defines the gate semantics.
 1. Run `dune build`. It must succeed with zero `Admitted`/`Admit`/`Abort`.
 2. Run the `rocqchk` re-check (command in `docs/developer.md`). It must report
    no errors.
-3. Run `dune build @doc`. It must exit 0.
+3. Run the per-sub-theory rocqdoc build (command in `docs/developer.md`). It
+   must exit 0.
 4. Interpret the result:
    - All clean → **PASS**. Proceed to merge (see `git-workflow`).
    - Any failure → **BLOCKED**.

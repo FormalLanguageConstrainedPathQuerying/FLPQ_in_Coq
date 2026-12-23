@@ -6,10 +6,10 @@ description: Use when building the project or checking that proofs go through. T
 # Build
 
 What the build is (dune with the Rocq build language: `dune build`, the
-independent `rocqchk` re-check, `dune build @doc`) and where the exact
-commands live are documented in `docs/developer.md`. Read that section before
-running anything. This skill keeps only the machine-specific notes and the
-Rocq-specific framing below.
+independent `rocqchk` re-check, and the per-sub-theory rocqdoc build) and
+where the exact commands live are documented in `docs/developer.md`. Read that
+section before running anything. This skill keeps only the machine-specific
+notes and the Rocq-specific framing below.
 
 **`dune build` is the final gate, never a debugger.** It is run once, when a
 proof is already closed in the rocq-mcp session. It is NOT a proof-debugging
@@ -27,8 +27,9 @@ checked by the kernel. There is no separate "run the tests" step for a theorem:
   proof checks. This is the primary gate.
 - **`rocqchk`** — re-verifies the compiled `.vo` files independently. The
   stronger, slower check (exact invocation in `docs/developer.md`).
-- **`dune build @doc`** — rocqdoc renders the docs; also catches malformed
-  comments.
+- **rocqdoc** — renders the docs; also catches malformed comments. Built per
+  sub-theory (the top-level `fl` theory has no `.v` files of its own, so the
+  top-level `@doc` alias is not used) — exact command in `docs/developer.md`.
 
 QuickChick properties and extraction tests run *inside* the build (a
 `QuickCheck` is a compile-time tactic; extracted files are emitted by

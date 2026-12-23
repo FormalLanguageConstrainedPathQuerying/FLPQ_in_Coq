@@ -16,10 +16,13 @@ the CI workflow — they do not restate the commands here.
   old Coq build language.
 - **MathComp** (`rocq-mathcomp-ssreflect`) — a required dependency: `aut`,
   `int`, `GLL`, and `Boolean_Grammars` are written in the ssreflect style.
-  `cfg` is Stdlib-only. Declared in `flpq.opam` and in the `libraries` field
-  of the consuming `rocq.theory` stanzas.
+  `cfg` is Stdlib-only. Declared in `flpq.opam` and in the `theories` field
+  of the consuming `rocq.theory` stanzas. The Make-installed MathComp exposes
+  no dune metadata, so its transitive theories are listed explicitly:
+  `(theories … mathcomp HB elpi elpi_elpi)` (`HB`, `elpi`, `elpi_elpi` are
+  separate installed theories, not under `mathcomp/`).
 - `rocqchk` (independent checker) — ships with the Rocq packages.
-- `odoc` — required by the `@doc` gate (documents any OCaml, e.g. extracted
+- `odoc` — required by the docs gate (documents any OCaml, e.g. extracted
   test code).
 - Optional: `coq-quickchick` (property-based testing) — `opam install
   coq-quickchick`. Not required for the core build.
@@ -56,14 +59,20 @@ are covered automatically.
 
 ## Documentation (rocqdoc)
 
+The top-level `fl` theory has no `.v` files of its own (all sources live in
+the sub-theories), so the doc is built per sub-theory rather than via the
+top-level `@doc` alias (which would fail on the empty top-level theory):
+
 ```sh
-dune build @doc           # rocqdoc HTML (+ odoc) for every theory
+dune build src/aut/fl.aut.html src/cfg/fl.cfg.html src/GLL/fl.GLL.html \
+          src/int/fl.int.html src/Boolean_Grammars/fl.Boolean_Grammars.html
 dune build @rocqproject   # regenerate _RocqProject (IDE support)
 ```
 
 rocqdoc renders the `{** ... *}` comments in the `.v` sources. Comments are
 the documentation: write them in the source, not in a separate file. The HTML
-lands in `_build/` (git-ignored build output).
+lands in `_build/` (git-ignored build output), one directory per sub-theory
+(e.g. `_build/default/src/cfg/fl.cfg.html/`).
 
 ## Documentation website
 
@@ -79,9 +88,11 @@ setup; this section covers the decisions and day-to-day use.
   updates at each release. `workflow_dispatch` allows manual runs, but only
   once the workflow is on the default branch (the dispatch API resolves
   workflows from `main` only).
-- **Local preview:** `dune build @doc`, then open
-  `_build/default/src/fl.html/index.html`. On the site, the start page
-  sits at the root and the rocqdoc output under `/doc/`.
+- **Local preview:** build the docs (above), then open
+  `_build/default/src/<layer>/fl.<layer>.html/index.html` (e.g.
+  `_build/default/src/cfg/fl.cfg.html/index.html`). On the site, the start
+  page sits at the root and each layer's rocqdoc output under
+  `/doc/fl.<layer>.html/`.
 
 ## Property-based testing (QuickChick)
 

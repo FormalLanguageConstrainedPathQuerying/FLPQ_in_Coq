@@ -67,5 +67,6 @@ re-encoding. Record what is reused in the subtask's **Code** section of
 
 ## Verify
 
-`dune build` (build), then the `rocqchk` re-check, then `dune build @doc`
-(rocqdoc) — see the `build` and `build-docs` skills. All three must be clean.
+`dune build` (build), then the `rocqchk` re-check, then the per-sub-theory
+rocqdoc build — see the `build` and `build-docs` skills. All three must be
+clean.

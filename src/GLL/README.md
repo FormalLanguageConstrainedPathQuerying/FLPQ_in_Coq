@@ -1,3 +1,3 @@
-# YC_in_Coq
+# FLPQ_in_Coq — `fl.GLL`
 
-TODO
+GLL parsing.

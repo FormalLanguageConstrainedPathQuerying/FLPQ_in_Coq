@@ -15,8 +15,9 @@ before running anything. This skill keeps only the agent-specific notes below.
 - **Comments are the docs.** There is no separate API-reference tree. If a
   public item is undocumented, fix the rocqdoc comment in the source — do not
   write a parallel doc page.
-- **`dune build @doc` is the check.** It must exit 0. A malformed
-  `{** ... *}` block or an unbalanced comment fails the render.
+- **The per-sub-theory rocqdoc build is the check** (command in
+  `docs/developer.md`). It must exit 0. A malformed `{** ... *}` block or an
+  unbalanced comment fails the render.
 - **The HTML is build output** (in `_build/`) and is git-ignored. Never commit
   it.
 - **Fresh-state check.** If the rendered output looks stale after renaming

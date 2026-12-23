@@ -29,7 +29,7 @@ the entire repo's diff for the task and iterate until there are zero findings.
       finding.
 - [ ] **Proof best practices** — against the references in `AGENTS.md`
       (References): flag ad-hoc tactic sequences a standard tactic discharges
-      (`tauto`, `firstorder`, `ring`, `omega`, `decide equality`, …),
+      (`tauto`, `firstorder`, `ring`, `lia`, `decide equality`, …),
       non-idiomatic tactic usage, and lemmas duplicating standard-library
       results. Verify a suspected simplification **mechanically** before
       flagging it: `rocq_start` at the lemma + `rocq_step_multi` with the

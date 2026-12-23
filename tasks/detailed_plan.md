@@ -158,11 +158,13 @@ sub-theory doc dirs under `doc/` (start page links to each layer's
 `toc.html`). Full gate verified locally: `dune build` + `rocqchk` (fl.
 prefix) + doc build all pass.
 
-### S5: README entrypoint + alignment pass + final quality gate
+### S5: README entrypoint + alignment pass + final quality gate [done]
 
 **Code:** `README.md` rewritten as the entrypoint (description, layout
 table, quick start, "start every session with AGENTS.md", license)
-**Tests:** full quality gate: `dune build` + `rocqchk` + `dune build @doc`
+**Tests:** full quality gate: `dune build` + `rocqchk` + per-sub-theory
+rocqdoc build (the top-level `@doc` alias fails on the empty top-level
+theory — see the S4 note)
 **Docs:** alignment pass — verify every path/command/name referenced in
 `AGENTS.md`, the skills, and `docs/` exists and works in the real repo; fix
 drift (facts: the working repo/CI wins; workflow requirements: the repo is
@@ -177,3 +179,17 @@ fixed)
 - Backlog: create the CCFPQ port task issue (refs PR #2, #1); label issues
   #1 and #4 with `task`.
 - This is the last subtask: its commit carries `Closes #13`.
+
+**Note (done):** alignment pass verified every path/command/name in
+`AGENTS.md`, the skills, and `docs/` against the real repo. Fixes applied:
+the per-sub-theory rocqdoc build replaced the non-working top-level
+`dune build @doc` in `docs/developer.md`, the `build`/`build-docs`/
+`quality-gates`/`add-theory`/`subtask-loop`/`documentation` skills, the PR
+template, and `docs/design.md`; the nonexistent `libraries` field was
+corrected to `theories` (`docs/developer.md`, `docs/design.md`); the removed
+`omega` tactic was replaced by `lia` in the `code-review` checklist; the four
+layer READMEs dropped the stale `YC_in_Coq` branding (attributions kept).
+Verified working: `dune build`, `rocqchk` (fl. prefix), the per-sub-theory
+doc build, `coqtop -Q _build/default/src fl`, and the site URL vs the git
+remote. Backlog: CCFPQ port task created as issue #14 (refs PR #2, #1);
+issues #1 and #4 labeled `task`. Full gate green (build + rocqchk + doc).

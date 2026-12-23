@@ -16,11 +16,12 @@ labels: []
 
 **Verification**
 
-<!-- Confirm the quality gate passed: `dune build`, rocqchk, `dune build @doc`. -->
+<!-- Confirm the quality gate passed: `dune build`, rocqchk, the per-sub-theory
+     rocqdoc build (command in docs/developer.md). -->
 
 - [ ] `dune build` green (zero `Admitted`/`Admit`/`Abort`)
 - [ ] `rocqchk` (independent re-check) clean
-- [ ] `dune build @doc` (rocqdoc) clean
+- [ ] rocqdoc (per-sub-theory doc build) clean
 - [ ] Code review complete, zero findings
 
 **Design notes**

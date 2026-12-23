@@ -1,4 +1,7 @@
-# YC_in_Coq
+# FLPQ_in_Coq — `fl.aut`
 
-TODO: comment 
-(* Modified formalization of CF language was taken from Jana Hofmann, Saarland University, http://www.ps.uni-saarland.de/~hofmann/bachelor.php.  *)
+Automata and regular languages.
+
+Attribution: a modified formalization of context-free languages was taken
+from Jana Hofmann, Saarland University,
+http://www.ps.uni-saarland.de/~hofmann/bachelor.php.

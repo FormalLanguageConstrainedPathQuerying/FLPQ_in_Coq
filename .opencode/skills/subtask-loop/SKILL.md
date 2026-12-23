@@ -38,7 +38,7 @@ Rules:
 Not delegated: the code review and the quality gate are task-level steps the
 parent performs after all subtasks (see the `code-review` and
 `quality-gates` skills). The per-subtask gate remains `dune build` (child);
-the full gate (rocqchk + `@doc`) remains task-level (parent).
+the full gate (rocqchk + rocqdoc) remains task-level (parent).
 
 ### Parent duties (per subtask)
 
