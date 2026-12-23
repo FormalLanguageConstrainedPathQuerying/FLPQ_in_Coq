@@ -129,7 +129,7 @@ separate installed theories under `user-contrib/`, not under `mathcomp/`.
 `Admitted` lemmas (`lemma1`–`lemma4` in `Boolean_Grammars/ThreeValuedLangDef.v`)
 carry over from the 2017 code — open proof obligations, tracked separately.
 
-### S4: CI + documentation website
+### S4: CI + documentation website [done be520c7]
 
 **Code:**
 - `.github/workflows/ci.yml` — the reference gate adapted: `opam_file:
@@ -149,6 +149,14 @@ carry over from the 2017 code — open proof obligations, tracked separately.
   keep it in sync with the `quality-gates` skill.
 - The MathComp dependency is installed by docker-coq-action from the opam
   archive in CI (the image does not ship it).
+
+**Note (done):** the top-level `fl` theory has no `.v` files of its own (all
+sources live in the sub-theories), so the top-level `@doc` alias fails on the
+empty theory. The CI/deploy doc step therefore builds each sub-theory's doc
+target directly (`src/<dir>/fl.<dir>.html`) and the site stages the
+sub-theory doc dirs under `doc/` (start page links to each layer's
+`toc.html`). Full gate verified locally: `dune build` + `rocqchk` (fl.
+prefix) + doc build all pass.
 
 ### S5: README entrypoint + alignment pass + final quality gate
 

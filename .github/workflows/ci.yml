@@ -1,0 +1,66 @@
+# The quality gate, as run in CI. This file is the source of truth for what
+# the gate runs remotely (see the `quality-gates` skill and docs/developer.md).
+#
+# The build runs inside the prebuilt `rocq/rocq-prover:9.3` image (via
+# docker-coq-action), so the prover is never compiled from source. The
+# action pins the local opam package and installs its dependencies
+# (MathComp is installed from the opam archive — the image does not ship it).
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: coq-community/docker-coq-action@v1
+        with:
+          opam_file: 'flpq.opam'
+          custom_image: 'rocq/rocq-prover:9.3'
+          # The image pins dune 3.21.1, and opam never upgrades a pinned
+          # package — but (using rocq 0.14) needs dune >= 3.24. Unpin dune
+          # before the default install so its `opam install --deps-only`
+          # can upgrade it. before_install runs before install (the
+          # before_script hook runs after it — too late).
+          before_install: |
+            startGroup "Print opam config"
+              opam config list; opam repo list; opam list
+            endGroup
+            startGroup "Unpin dune (image pins 3.21.1; project needs >= 3.24)"
+              opam pin remove dune
+            endGroup
+          before_script: |
+            startGroup "Workaround permission issue"
+              sudo chown -R 1000:1000 .
+            endGroup
+          script: |
+            startGroup "Build (rocq — every proof checks)"
+              dune build
+            endGroup
+            startGroup "Validate (rocqchk — independent re-check)"
+              MODS=$(cd _build/default/src && find . -name '*.vo' | sed 's|^\./||; s|\.vo$||; s|/|.|g' | sed 's|^|fl.|' | tr '\n' ' ')
+              rocqchk -R _build/default/src fl $MODS
+            endGroup
+            startGroup "Docs (rocqdoc)"
+              # The top-level 'fl' theory has no .v files of its own (all
+              # sources live in the sub-theories), so build each sub-theory's
+              # doc target directly rather than the top-level @doc alias
+              # (which would fail on the empty top-level theory).
+              dune build \
+                src/aut/fl.aut.html \
+                src/cfg/fl.cfg.html \
+                src/GLL/fl.GLL.html \
+                src/int/fl.int.html \
+                src/Boolean_Grammars/fl.Boolean_Grammars.html
+            endGroup
+
+      - name: Revert permissions
+        # to avoid a warning at cleanup time
+        if: ${{ always() }}
+        run: sudo chown -R 1001:116 .
