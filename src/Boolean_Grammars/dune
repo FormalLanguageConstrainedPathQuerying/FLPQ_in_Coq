@@ -1,0 +1,5 @@
+(rocq.theory
+ (name fl.Boolean_Grammars)
+ (package flpq)
+ (synopsis "Boolean grammars")
+ (theories fl mathcomp HB elpi elpi_elpi))

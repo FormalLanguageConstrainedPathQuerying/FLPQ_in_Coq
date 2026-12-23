@@ -1,0 +1,5 @@
+(rocq.theory
+ (name fl.cfg)
+ (package flpq)
+ (synopsis "Context-free grammars and their normal forms")
+ (theories fl))

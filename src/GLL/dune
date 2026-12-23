@@ -1,0 +1,5 @@
+(rocq.theory
+ (name fl.GLL)
+ (package flpq)
+ (synopsis "GLL parsing")
+ (theories fl fl.cfg fl.int mathcomp HB elpi elpi_elpi))

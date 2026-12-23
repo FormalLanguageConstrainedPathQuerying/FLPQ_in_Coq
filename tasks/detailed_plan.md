@@ -96,7 +96,7 @@ weakened (no `admit` added, logical content preserved):
   `map_cat` → `List.map_app`.
 - `EqMixin`/`EqType` → `hasDecEq.Build` (`GLL/GLL.v`).
 
-### S3: Structural migration + dune infrastructure
+### S3: Structural migration + dune infrastructure [done 8bd7436]
 
 **Code:**
 - `git mv aut cfg GLL int Boolean_Grammars src/`
@@ -118,6 +118,16 @@ weakened (no `admit` added, logical content preserved):
   (the opam package is `rocq-mathcomp-ssreflect`; the dune library is
   expected to be `mathcomp` — verify with a build).
 - `dune build @rocqproject` must generate `_RocqProject` (git-ignored).
+
+**Note (done):** the Make-installed MathComp 2.6 exposes no dune metadata, so
+its transitive theories must be listed explicitly in each mathcomp-using
+`rocq.theory`'s `theories` field (there is no `libraries` field in
+`rocq.theory` — external Coq libs go in `theories`). The working set is
+`(theories … mathcomp HB elpi elpi_elpi)`: `HB` and `elpi`/`elpi_elpi` are
+separate installed theories under `user-contrib/`, not under `mathcomp/`.
+`fl.cfg` needs none of them. `dune build` is green (31 `.vo`); 4 pre-existing
+`Admitted` lemmas (`lemma1`–`lemma4` in `Boolean_Grammars/ThreeValuedLangDef.v`)
+carry over from the 2017 code — open proof obligations, tracked separately.
 
 ### S4: CI + documentation website
 

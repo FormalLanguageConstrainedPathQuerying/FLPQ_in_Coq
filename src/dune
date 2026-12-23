@@ -1,0 +1,6 @@
+(rocq.theory
+ (name fl)
+ (package flpq)
+ (synopsis "Formal language theory: CFGs, automata, CFL∩regular, GLL parsing, Boolean grammars")
+ (theories Stdlib mathcomp HB elpi elpi_elpi)
+ (generate_project_file))

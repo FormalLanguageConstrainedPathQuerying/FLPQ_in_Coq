@@ -1,0 +1,24 @@
+opam-version: "2.0"
+maintainer: "gsv"
+name: "flpq"
+version: "dev"
+synopsis: "Formal language theory: CFGs, automata, CFL∩regular, GLL parsing, Boolean grammars"
+description: """
+Rocq formalization of formal language theory: context-free grammars and
+their normal forms, automata and regular languages, the intersection of
+context-free and regular languages (without PDAs), GLL parsing, and Boolean
+grammars. Long-term goal: formal-language-constrained path querying (CCFPQ)."""
+license: "MIT"
+depends: [
+  "dune" {>= "3.24"}
+  "rocq-core" {>= "9.0"}
+  "rocq-stdlib" {>= "9.0"}
+  "rocq-mathcomp-ssreflect"
+  "odoc"
+]
+build: [
+  ["dune" "build" "-j%{jobs}%"]
+]
+install: [
+  ["dune" "install"]
+]

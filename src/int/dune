@@ -1,0 +1,5 @@
+(rocq.theory
+ (name fl.int)
+ (package flpq)
+ (synopsis "Intersection of context-free and regular languages")
+ (theories fl fl.cfg mathcomp HB elpi elpi_elpi))

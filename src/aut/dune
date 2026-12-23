@@ -1,0 +1,5 @@
+(rocq.theory
+ (name fl.aut)
+ (package flpq)
+ (synopsis "Automata and regular languages")
+ (theories fl mathcomp HB elpi elpi_elpi))
